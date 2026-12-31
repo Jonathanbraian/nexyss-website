@@ -2889,7 +2889,7 @@ body.drawer-open { overflow: hidden; }
   gap: 28px 48px;
   max-width: 1000px;
   margin: 0 auto;
-  opacity: 1;                  /* o esmaecimento agora e do proprio .client-logo (hover por logo) */
+  opacity: 1;                  /* o logo wall com .client-logo nao usa o esmaecimento de .logos-grid */
 }
 .logos-grid.centered .logo-item { flex: 0 0 auto; height: auto; min-height: 36px; }
 .logo-item.edu svg    { color: var(--c-edu); opacity: 1; }
@@ -4038,21 +4038,14 @@ body.drawer-open { overflow: hidden; }
 
 /* ============================================================
    === LOGOS DOS CLIENTES ===
-   Mesmo tratamento nos 5 (consistencia): branco monocromatico esmaecido, cor original no hover.
-   Usado no logo wall da Home e nos .client-card do Contato.
+   Mesmo tratamento nos logos (consistencia): sempre branco monocromatico, opacidade total,
+   sem efeito de hover. Usado no logo wall da Home e de /clientes/ e nos .client-card do Contato.
    ============================================================ */
 .client-logo {
   display: block;
   height: 48px;
   width: auto;
-  filter: brightness(0) invert(1);   /* monocromatico branco: o site e dark-only */
-  opacity: 0.6;
-  transition: all 0.3s ease;
-}
-.client-logo:hover,
-.client-card:hover .client-logo,
-.logo-item:hover .client-logo {
-  filter: none;                      /* revela a cor original da marca */
+  filter: brightness(0) invert(1);   /* o site e dark-only: logos em branco */
   opacity: 1;
 }
 @media (max-width: 768px) { .client-logo { height: 36px; } }

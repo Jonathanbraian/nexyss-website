@@ -1872,10 +1872,9 @@ Sessão pós-i18n, em 2 commits sobre `af11a3e` (`8dc2999` e o ajuste visual). A
   15 MB) e na branch `assets-raw/logos`. VolleyPoint teve o fundo branco removido (limiar suave); os outros 4 já eram transparentes; **NED College fica
   branca original, sem inversão** (o site é dark-only). Nomes normalizados em todo o site: **VolleyPoint**, **Excursions LTD**, **EIRWAY** (all-caps, marca
   oficial); os slugs `data-client` antigos (`volley-point`, `excursion-ltd`, `eirway`) não mudaram.
-- **Decisão visual (Jonathan, nov/2026):** `.client-logo` (seção `=== LOGOS DOS CLIENTES ===`) = `filter: brightness(0) invert(1)` + `opacity: .6`, hover
-  `filter: none` + `opacity: 1` (cor original da marca), altura 48px (36px até 768px), mesma regra nos 5 e nos dois locais. O tratamento anterior
-  (`grayscale + brightness(1.5)`) foi descartado: no fundo navy os logos escuros sumiam. **Limite conhecido:** no hover, as partes escuras de VolleyPoint,
-  EIRWAY e Excursions ficam com pouco contraste sobre o navy.
+- **Decisão visual (Jonathan, 31/12/2026, substitui a de nov/2026):** `.client-logo` = `filter: brightness(0) invert(1)` e `opacity: 1`, **sem hover e sem transition**,
+  altura 48px (36px até 768px), mesma regra nos logos da Home, de `/clientes/` e do Contato. Antes: `opacity .6` e, no hover, a cor original da marca
+  (descartado: simplificação pedida). O tratamento mais antigo (`grayscale + brightness(1.5)`) já tinha sido descartado porque os logos escuros sumiam no navy.
 - **Home:** o logo wall deixou de ser 3+2 e vira uma linha de 5 no desktop (flex com wrap, 4+1 no mobile).
 - **Fingerprint (a regravar):** todas as 108 capturas divergem; -7 elementos por página (menu e footer), Home -16 (logos no lugar de SVG e texto).
 
@@ -1893,8 +1892,7 @@ sitemap e no hreflang, 54 URLs). Seções: hero compacto (H1 com `.accent`: "con
 `founding.*` e `cta.candidatar`, compartilhadas com as outras páginas) · `.cta-final` (chaves `home.cta-final.*`, com `origem=clientes`). Sem subnav.
 CSS novo: só a seção `=== PÁGINA CLIENTES ===` (hero compacto). Chaves novas: `meta.clientes.*` (7) e `clientes.hero.eyebrow/h1/sub` (3) por idioma.
 - **Links "Clientes"** (header, drawer e footer das 20 páginas) agora são `href="/__LANG__/clientes/"` (antes `/__LANG__/#clientes`).
-- **Home:** o bloco Founding saiu; o logo wall fica sem id. As outras 17 páginas de conteúdo (módulos, Soluções, Consulting, Sobre, Contato) **continuam com o próprio bloco
-  Founding** no fim (id `clientes` nelas), por decisão de escopo: só a Home foi alterada.
+- **Home:** o bloco Founding saiu; o logo wall fica sem id. O Founding também saiu das outras 14 páginas que o tinham (3d523b7): hoje só existe em `/clientes/` (`#founding`).
 - **URL plana antiga:** `/clientes` e `/clientes/*` dão 301 para `/pt/clientes/` (`netlify.toml`). `baselines/tools/run.js` e `tools/i18nlib.py` (`PAGES`) incluem a página; baselines agora
   são 114 compactos (19 páginas × 2 viewports × 3 idiomas).
 
