@@ -20,6 +20,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18nlib import *  # noqa
+from slugs import tr_rel, anchor, old_to_new_redirects  # noqa
+import posixpath
 
 LANG_ATTR = {"en": "en", "pt": "pt-BR", "es": "es"}
 OG_LOCALE = {"en": "en_GB", "pt": "pt_BR", "es": "es_ES"}
@@ -89,7 +91,8 @@ def strip_i18n_attrs(s):
     return re.sub(r' data-i18n(?:-attr)?="[^"]*"', "", s)
 
 
-def page_url_path(rel):
+def page_url_path(rel, lang="pt"):
+    rel = tr_rel(rel, lang)                       # slugs traduzidos por idioma (tools/slugs.py)
     if rel == "index.html":
         return ""
     return rel[:-len("index.html")] if rel.endswith("/index.html") else rel
@@ -97,7 +100,67 @@ def page_url_path(rel):
 
 def page_urls(rel, base):
     """URL absoluta de cada versao (idioma) da pagina."""
-    return {l: "%s/%s/%s" % (base, l, page_url_path(rel)) for l in LANGS}
+    return {l: "%s/%s/%s" % (base, l, page_url_path(rel, l)) for l in LANGS}
+
+
+PAGE_SET = {r for r, _ in PAGES}
+LINK_RE = re.compile(r'(?<![\w-])(href|action)="([^"]*)"')
+ID_RE = re.compile(r'(?<![\w-])id="([^"]+)"')
+
+
+def resolve_page(rel, path):
+    """Caminho de destino (relativo a raiz de src/, ja normalizado) -> chave de PAGES, ou None."""
+    for c in (path, path + "index.html", path.rstrip("/") + "/index.html"):
+        if c in PAGE_SET:
+            return c
+    return None
+
+
+def rewrite_links(out, rel, lang, unresolved):
+    """Troca cada link interno pelo destino traduzido (mesmo estilo: relativo fica relativo, absoluto fica absoluto)
+    e traduz as ancoras (#id). Os templates de src/ ficam sempre com os caminhos e ancoras em PT."""
+    cur_dir = posixpath.dirname(tr_rel(rel, lang))
+    def one(m):
+        attr, val = m.group(1), m.group(2)
+        if val == "" or val == "/" or re.match(r"(?:[a-z][a-z0-9+.-]*:|//)", val, re.I) or "assets/" in val:
+            return m.group(0)
+        path, q, frag = re.match(r"([^?#]*)(\?[^#]*)?(?:#(.*))?$", val).groups()
+        q = q or ""
+        frag_out = ("#" + anchor(frag, lang)) if frag is not None else ""
+        if path == "":
+            return '%s="%s%s%s"' % (attr, "", q, frag_out)
+        if path.startswith("/__LANG__/") or path.startswith("/"):
+            tgt = path[len("/__LANG__/"):] if path.startswith("/__LANG__/") else path.lstrip("/")
+            absolute = True
+        else:
+            tgt = posixpath.normpath(posixpath.join(posixpath.dirname(rel), path))
+            if tgt == ".":
+                tgt = ""
+            elif path.endswith("/"):
+                tgt += "/"
+            absolute = False
+        page = resolve_page(rel, tgt)
+        if page is None:
+            unresolved.append("%s: link interno sem pagina [%s]: %s" % (rel, lang, val))
+            return m.group(0)
+        R = tr_rel(page, lang)
+        is_dir = R.endswith("index.html")
+        tdir = R[:-len("index.html")].rstrip("/") if is_dir else None
+        keep_index = tgt.endswith("index.html")
+        if absolute:
+            url = "/%s/%s" % (lang, (tdir + "/" if tdir else "") if is_dir else R)
+            if is_dir and keep_index:
+                url += "index.html"
+        elif is_dir:
+            r = posixpath.relpath(tdir or ".", cur_dir or ".")
+            url = "./" if r == "." else r + "/"
+            if keep_index:
+                url += "index.html"
+        else:
+            url = posixpath.relpath(R, cur_dir or ".")
+        return '%s="%s%s%s"' % (attr, url, q, frag_out)
+    out = LINK_RE.sub(one, out)
+    return ID_RE.sub(lambda m: 'id="%s"' % anchor(m.group(1), lang), out)
 
 
 READ_BY_GENERATOR = {"a11y.idioma", "contato.side.mail.addr", "contato.side.mail.subject"}   # lidas pelo gerador, nao por data-i18n
@@ -107,9 +170,9 @@ ARR = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="curre
 
 def lang_links(rel, lang, cls_a):
     """3 links reais para a MESMA pagina nos outros idiomas (gerados no build, nao em runtime)."""
-    path = "" if rel == "404.html" else page_url_path(rel)     # a 404 e servida em qualquer URL: vai para a Home
     rows = []
     for l in LANGS:
+        path = "" if rel == "404.html" else page_url_path(rel, l)   # a 404 e servida em qualquer URL: vai para a Home
         cur = ' aria-current="true"' if l == lang else ""
         rows.append('<a%s href="/%s/%s" hreflang="%s" lang="%s" data-lang="%s"%s><b>%s</b><span>%s</span></a>'
                     % (cls_a, l, path, HREFLANG[l], HREFLANG[l], l, cur, l.upper(), LANG_NAMES[l]))
@@ -130,6 +193,7 @@ def lang_widgets(out, rel, lang):
 
 def transform(out, rel, lang, base):
     """Caminho/SEO especifico do idioma (nao roda em --identity)."""
+    out = rewrite_links(out, rel, lang, link_errors)
     out = lang_widgets(out, rel, lang)
     # formulario Netlify por idioma (contato-en / contato-pt / contato-es) e mailto por idioma
     out = out.replace("__FORMNAME__", "contato-" + lang)
@@ -139,7 +203,6 @@ def transform(out, rel, lang, base):
     out = re.sub(r'((?:href|src)=")((?:\.\./)*assets/)', r"\1../\2", out)     # assets sobem um nivel (so relativos)
     out = out.replace("/__LANG__/", "/%s/" % lang)                              # 404: links absolutos, servida em qualquer URL
     out = out.replace('href="/"', 'href="/%s/"' % lang)
-    out = out.replace('action="/contato/obrigado.html"', 'action="/%s/contato/obrigado.html"' % lang)
     urls = page_urls(rel, base)
     out = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + urls[lang] + m.group(2), out, count=1)
     out = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + urls[lang] + m.group(2), out, count=1)
@@ -177,12 +240,36 @@ def sitemap_xml(base):
     return "\n".join(rows) + "\n"
 
 
+BEGIN_RD = "# >>> SLUG-REDIRECTS (gerado por tools/build-i18n.py; nao editar a mao) >>>"
+END_RD = "# <<< SLUG-REDIRECTS <<<"
+
+
+def netlify_with_slug_redirects():
+    """netlify.toml com o bloco de 301 dos caminhos antigos (slugs PT sob /en/ e /es/) para os traduzidos."""
+    rows = [BEGIN_RD,
+            "# Os slugs traduzidos substituem os antigos (que eram PT em todos os idiomas). O PT nao mudou. A query e",
+            "# preservada pela Netlify. Ancoras antigas (#crescer em /en/...) nao sao redirecionaveis no servidor."]
+    for de, para in old_to_new_redirects([r for r, _ in PAGES if r != "404.html"]):
+        rows += ["[[redirects]]", '  from = "%s"' % de, '  to = "%s"' % para, "  status = 301", "  force = true", ""]
+    rows.append(END_RD)
+    block = "\n".join(rows)
+    cur = open(os.path.join(ROOT, "netlify.toml"), encoding="utf-8").read()
+    if BEGIN_RD in cur:
+        cur = re.sub(re.escape(BEGIN_RD) + r".*?" + re.escape(END_RD), lambda m: block, cur, flags=re.S)
+    else:
+        marker = "# ------------------------------------------------------------\n# I18N - 404 POR IDIOMA"
+        assert marker in cur
+        cur = cur.replace(marker, block + "\n\n" + marker, 1)
+    return cur
+
+
 def robots_txt(base):
     # obrigado.html e 404 ficam FORA do Disallow de proposito: o noindex so funciona se o robo puder ler a pagina
     return "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % base
 
 
 errors, warnings = [], []
+link_errors = []
 dicts = {l: load_dict(l) for l in set(langs) | {"pt"}}
 pt = dicts["pt"]
 
@@ -223,10 +310,12 @@ for lang in langs:
             out = transform(out, rel, lang, args.base_url)
             if args.strip_attrs:
                 out = strip_i18n_attrs(out)
-            dest = os.path.join(args.out, lang, rel)
+            dest = os.path.join(args.out, lang, tr_rel(rel, lang))
         write(dest, out)
 
+errors += link_errors
 if args.site and not args.check and not errors:
+    write(os.path.join(args.out, "netlify.toml"), netlify_with_slug_redirects())
     write(os.path.join(args.out, "sitemap.xml"), sitemap_xml(args.base_url))
     write(os.path.join(args.out, "robots.txt"), robots_txt(args.base_url))
 

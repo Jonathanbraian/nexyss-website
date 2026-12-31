@@ -199,7 +199,7 @@ document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(e
 // ============ SELETOR DE IDIOMA ============
 // Os links sao reais (gerados no build). O JS so grava a escolha manual antes do
 // navegador seguir o href: cookie nx_l_<lang> (lido pelas regras da Netlify no "/")
-// e localStorage. Preserva #ancora e ?query da pagina atual.
+// e localStorage. Preserva ?query da pagina atual (a #ancora nao: os ids sao traduzidos por idioma).
 (function () {
   const LANGS = ['en', 'pt', 'es'];
   function setLanguage(lang) {
@@ -215,7 +215,6 @@ document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(e
     a.addEventListener('click', function () {
       setLanguage(a.dataset.lang);
       a.search = location.search;
-      a.hash = location.hash;
     });
   });
 })();

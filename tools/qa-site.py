@@ -16,15 +16,20 @@ def check(name, bad, detail=""):
 text = {f: open(f, encoding="utf-8").read() for f in files}
 clean = {f: re.sub(r"<!--.*?-->", "", t, flags=re.S) for f, t in text.items()}
 import subprocess
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from slugs import inverse_rel, tr_rel
 def main_page(f):
     """HTML da pagina plana equivalente nas paginas planas pre-i18n, para separar pre-existente de novo."""
-    rest = f.split("/", 1)[1]
+    rest = pt_rest(f)
     r = subprocess.run(["git", "show", PRE_I18N + ":" + rest], capture_output=True, text=True, cwd=ROOT)
     return r.stdout if r.returncode == 0 else ""
 MAIN = {}
+def pt_rest(f):
+    lang, rest = f.split("/", 1)
+    return inverse_rel(rest, lang)     # caminho traduzido -> caminho PT (referencia pre-i18n)
 PRE_I18N = "25ba250"   # ultimo commit da main antes do i18n (paginas planas em PT): referencia de mockup/numeros pre-existentes
 def in_main(f, token):
-    rest = f.split("/", 1)[1]
+    rest = pt_rest(f)
     if rest not in MAIN: MAIN[rest] = main_page(f)
     return token in MAIN[rest] or token.replace(",", ".") in MAIN[rest]
 
@@ -93,7 +98,22 @@ for f in files:
         total += 1
         if a not in ids: anchors.append((f, "#" + a))
 check("Links internos para arquivo/pagina (%d verificados no total)" % total, bl, bl[:8])
-print("INFO ancoras #id sem destino na mesma pagina: %d (pre-existente: menu do header das paginas internas aponta #consultoria/#clientes)" % len(anchors))
+# ancoras entre paginas (href="caminho/#id"): o id tem que existir na pagina de destino, no mesmo idioma
+xa = []; xn = 0
+for f in files:
+    for ref in pat.findall(clean[f]):
+        ref = html.unescape(ref)
+        if "#" not in ref or ref.startswith("#"): continue
+        r = resolve(f, ref)
+        if r in (None, "SELF"): continue
+        frag = urlparse(ref).fragment
+        tgt = r if os.path.isfile(r) else os.path.join(r, "index.html")
+        if not os.path.isfile(tgt): continue
+        xn += 1
+        if tgt not in text: text[tgt] = open(tgt, encoding="utf-8").read()
+        if 'id="%s"' % frag not in text[tgt]: xa.append((f, ref))
+check("Ancoras entre paginas: id existe no destino (%d verificadas)" % xn, xa, xa[:6])
+check("Ancoras #id apontam para id existente na mesma pagina (%d verificadas)" % total, anchors, anchors[:6])
 
 # hreflang reciprocos
 pairs = 0; hb = []
@@ -101,7 +121,7 @@ def urls_of(f):
     return dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"', text[f]))
 by_path = {}
 for f in files:
-    lang, rest = f.split("/", 1); by_path.setdefault(rest, {})[lang] = f
+    lang, rest = f.split("/", 1); by_path.setdefault(pt_rest(f), {})[lang] = f
 for rest, d in by_path.items():
     if rest in ("404.html", "contato/obrigado.html"):
         if any(re.search(r"<link rel=.alternate. hreflang=", text[x]) for x in d.values()): hb.append(rest + " noindex com hreflang")

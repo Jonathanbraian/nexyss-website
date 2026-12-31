@@ -44,6 +44,19 @@ echo "== Paginas internas nunca redirecionam por idioma =="
 t "/pt/ com Accept-Language en -> 200"                  200 -    "/pt/" -H 'Accept-Language: en-GB'
 t "/en/plataforma/crm/ com Accept-Language pt -> 200"   200 -    "/en/plataforma/crm/" -H 'Accept-Language: pt-BR'
 echo
+echo "== Slugs traduzidos: caminhos antigos (slug PT) sob /en/ e /es/ -> 301 para o novo, query preservada =="
+t "/en/sobre/ -> /en/about/"                            301 /en/about/ "/en/sobre/"
+t "/en/contato/?interesse=demo"                         301 "/en/contact/?interesse=demo" "/en/contato/?interesse=demo"
+t "/en/contato/obrigado.html"                           301 /en/contact/thank-you.html "/en/contato/obrigado.html"
+t "/en/plataforma/educacao/"                            301 /en/platform/education/ "/en/plataforma/educacao/"
+t "/es/plataforma/finance/"                             301 /es/plataforma/finanzas/ "/es/plataforma/finance/"
+t "/es/solucoes/por-porte/"                             301 /es/soluciones/por-tamano/ "/es/solucoes/por-porte/"
+t "/es/sobre/ -> /es/acerca-de/"                        301 /es/acerca-de/ "/es/sobre/"
+t "/en/about/ (novo) -> 200"                            200 -    "/en/about/"
+t "/es/acerca-de/ (novo) -> 200"                        200 -    "/es/acerca-de/"
+t "/pt/sobre/ (PT inalterado) -> 200"                   200 -    "/pt/sobre/"
+t "/es/clientes/ (igual ao PT) -> 200"                  200 -    "/es/clientes/"
+
 echo "== URLs planas antigas (301 para /pt/, preservando a query) =="
 t "/plataforma/crm/?interesse=demo"                     301 "/pt/plataforma/crm/?interesse=demo" "/plataforma/crm/?interesse=demo"
 t "/plataforma (sem barra)"                             301 /pt/plataforma/ "/plataforma"

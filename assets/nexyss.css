@@ -2651,7 +2651,7 @@ body.drawer-open { overflow: hidden; }
    O grid e o proprio .hero-inner (1.05fr / 1fr, colapsa em 1 coluna <=1080px) -
    decisao 11/09/2026: zero componente novo. Fora do hero ele nao precisa do
    align-items:center nem do gap de 80px. */
-.page-contato #formulario .hero-inner { align-items: start; gap: 56px; grid-template-columns: 1.45fr 1fr; }
+.page-contato .block.form-hero .hero-inner { align-items: start; gap: 56px; grid-template-columns: 1.45fr 1fr; }
 /* 1.45fr/1fr em vez do 1.05fr/1fr do hero: com WhatsApp e LinkedIn fora (11/09/2026,
    links nao validados), a coluna direita ficou mais curta e o form ganha peso. */
 .form-card {
@@ -2965,7 +2965,7 @@ body.drawer-open { overflow: hidden; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1080px) {
-  .page-contato #formulario .hero-inner { grid-template-columns: 1fr; gap: 40px; }   /* o 1.45fr/1fr do desktop tem especificidade maior que o colapso base do .hero-inner - precisa repetir aqui */
+  .page-contato .block.form-hero .hero-inner { grid-template-columns: 1fr; gap: 40px; }   /* o 1.45fr/1fr do desktop tem especificidade maior que o colapso base do .hero-inner - precisa repetir aqui */
   .contact-side { position: static; }
   .clients-grid { grid-template-columns: repeat(2, 1fr); }   /* 7 setores: 2 colunas em tablet, 1 so no mobile (<=760) */
 }

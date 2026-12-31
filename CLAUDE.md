@@ -1907,3 +1907,21 @@ Os 4 PNG já vieram processados (branco sobre transparente) e estão em `assets/
 - **Chaves novas:** `clientes.setor.{health,finance,telecom}.label` e `clientes.logo.{odontoart,nymu,online-telecom}.alt` (nomes de marca iguais nos 3 idiomas).
 - **Copy ajustada por consequência da contagem:** "Cinco clientes" virou "Oito clientes" e a lista de setores foi ampliada em `clientes.hero.sub`, nas metas `meta.clientes.{desc,ogdesc,twdesc}` e em `contato.clientes.h2`.
 - **Regra R8:** os clientes citáveis agora são 8 (os 5 de 11/09/2026 mais estes 3, de 31/12/2026). Sem vínculo cliente-módulo e sem métrica.
+
+## Slugs e ancoras traduzidos por idioma (branch `i18n/translated-slugs`, 26/10/2026)
+
+> **Substitui** a regra da Sessao 3 ("`/<idioma>/<mesmo slug em PT>/`"). Em avaliacao no deploy preview; vale na `main` so depois do merge.
+
+- **Fonte unica:** `tools/slugs.py` (`SLUG_MAP` por segmento de caminho e `ANCHOR_MAP` por id). Os templates de `src/` continuam com caminhos e
+  ancoras em PT; o gerador (`rewrite_links` em `tools/build-i18n.py`) traduz cada `href`/`action` interno (relativo continua relativo, absoluto
+  continua absoluto) e cada `id="..."`, e escreve a pagina em `<idioma>/<caminho traduzido>/`. Link interno sem pagina de destino faz o build falhar.
+- **PT nao mudou.** EN e ES: `about/acerca-de`, `contact/contacto`, `customers/clientes`, `consulting/consultoria`, `platform/plataforma`
+  (`education/educacion`, `finance/finanzas`, `hr/rrhh`, `ai/ia`, `integrations/integraciones`), `solutions/soluciones` (`by-industry/por-sector`,
+  `by-function/por-funcion`, `by-goal/por-objetivo`, `by-size/por-tamano`), `contact/thank-you.html` e `contacto/gracias.html`. 62 ancoras mapeadas.
+  Ids tecnicos (`siteHeader`, `navToggle`, `mobileDrawer`, `acc*`, `f-*`, `founding`, `logos`, `faq`, `demo`) nao sao traduzidos.
+- **Redirects:** o gerador mantem um bloco `SLUG-REDIRECTS` em `netlify.toml` (31 regras 301, 18 em EN e 13 em ES, caminho antigo com slug PT -> novo; query
+  preservada). Nao editar a mao; `check-built.py` agora tambem compara `netlify.toml`. Ancora antiga (`#crescer` em `/en/...`) nao e redirecionavel no servidor.
+- **CSS:** o seletor `.page-contato #formulario` virou `.page-contato .block.form-hero` (nao se pode depender de id traduzido em CSS).
+- **JS:** o seletor de idioma deixou de preservar `#ancora` (o id muda por idioma); `?query` continua preservada.
+- **QA:** `qa-site.py` mapeia caminho traduzido -> PT para as comparacoes com a main pre-i18n, e agora reprova ancora (`#id` e `pagina/#id`) sem id no destino.
+  `baselines/tools/run.js` resolve o caminho traduzido; o fingerprint inclui `id`, entao os hashes de EN/ES mudam (alturas iguais).

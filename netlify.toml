@@ -229,6 +229,197 @@
   to = "/pt/contato/:splat"
   status = 301
 
+# >>> SLUG-REDIRECTS (gerado por tools/build-i18n.py; nao editar a mao) >>>
+# Os slugs traduzidos substituem os antigos (que eram PT em todos os idiomas). O PT nao mudou. A query e
+# preservada pela Netlify. Ancoras antigas (#crescer em /en/...) nao sao redirecionaveis no servidor.
+[[redirects]]
+  from = "/en/plataforma/integracoes/"
+  to = "/en/platform/integrations/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/plataforma/integracoes/"
+  to = "/es/plataforma/integraciones/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/solucoes/por-objetivo/"
+  to = "/en/solutions/by-goal/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/solucoes/por-objetivo/"
+  to = "/es/soluciones/por-objetivo/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/contato/obrigado.html"
+  to = "/en/contact/thank-you.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/marketing/"
+  to = "/en/platform/marketing/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/contato/obrigado.html"
+  to = "/es/contacto/gracias.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/educacao/"
+  to = "/en/platform/education/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/solucoes/por-funcao/"
+  to = "/en/solutions/by-function/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/plataforma/educacao/"
+  to = "/es/plataforma/educacion/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/solucoes/por-funcao/"
+  to = "/es/soluciones/por-funcion/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/finance/"
+  to = "/en/platform/finance/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/solucoes/por-porte/"
+  to = "/en/solutions/by-size/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/solucoes/por-setor/"
+  to = "/en/solutions/by-industry/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/plataforma/finance/"
+  to = "/es/plataforma/finanzas/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/solucoes/por-porte/"
+  to = "/es/soluciones/por-tamano/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/solucoes/por-setor/"
+  to = "/es/soluciones/por-sector/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/crm/"
+  to = "/en/platform/crm/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/ai/"
+  to = "/en/platform/ai/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/hr/"
+  to = "/en/platform/hr/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/plataforma/ai/"
+  to = "/es/plataforma/ia/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/plataforma/hr/"
+  to = "/es/plataforma/rrhh/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/consultoria/"
+  to = "/en/consulting/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/plataforma/"
+  to = "/en/platform/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/clientes/"
+  to = "/en/customers/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/solucoes/"
+  to = "/en/solutions/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/solucoes/"
+  to = "/es/soluciones/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/contato/"
+  to = "/en/contact/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/contato/"
+  to = "/es/contacto/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/sobre/"
+  to = "/en/about/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/es/sobre/"
+  to = "/es/acerca-de/"
+  status = 301
+  force = true
+
+# <<< SLUG-REDIRECTS <<<
+
 # ------------------------------------------------------------
 # I18N - 404 POR IDIOMA
 # ------------------------------------------------------------

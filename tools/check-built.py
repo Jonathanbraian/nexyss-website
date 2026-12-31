@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "pt", "es"]
-FILES = ["sitemap.xml", "robots.txt"]
+FILES = ["sitemap.xml", "robots.txt", "netlify.toml"]
 
 
 def tree(base):

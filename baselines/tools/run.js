@@ -18,6 +18,9 @@ const PAGES = {
   porobjetivo: 'solucoes/por-objetivo/index.html', porporte: 'solucoes/por-porte/index.html',
   consultoria: 'consultoria/index.html', sobre: 'sobre/index.html', clientes: 'clientes/index.html',
 };
+// caminhos traduzidos por idioma (espelha tools/slugs.py)
+const SEG = { plataforma:{en:'platform',es:'plataforma'}, educacao:{en:'education',es:'educacion'}, finance:{en:'finance',es:'finanzas'}, hr:{en:'hr',es:'rrhh'}, ai:{en:'ai',es:'ia'}, integracoes:{en:'integrations',es:'integraciones'}, solucoes:{en:'solutions',es:'soluciones'}, 'por-setor':{en:'by-industry',es:'por-sector'}, 'por-funcao':{en:'by-function',es:'por-funcion'}, 'por-objetivo':{en:'by-goal',es:'por-objetivo'}, 'por-porte':{en:'by-size',es:'por-tamano'}, consultoria:{en:'consulting',es:'consultoria'}, sobre:{en:'about',es:'acerca-de'}, clientes:{en:'customers',es:'clientes'}, contato:{en:'contact',es:'contacto'}, 'obrigado.html':{en:'thank-you.html',es:'gracias.html'} };
+const pagePath = (lang, rel) => rel.split('/').map(p => (lang !== 'pt' && SEG[p]) ? SEG[p][lang] : p).join('/');
 const VPS = [[1280, 800], [375, 812]];
 const PROPS = ['display','position','width','height','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left','font-family','font-size','font-weight','line-height','letter-spacing','color','background-color','border-top-width','border-bottom-width','border-radius','opacity','transform','z-index','overflow','text-align','grid-template-columns'];
 
@@ -51,7 +54,7 @@ function capture(PROPS) {
     const tag = `${lang}/${name}-${w}`, f = path.join(OUT, lang, `${name}-${w}.json`);
     const once = async () => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage();
-      await page.goto('file://' + path.join(ROOT, lang, PAGES[name]), { waitUntil: 'load' });
+      await page.goto('file://' + path.join(ROOT, lang, pagePath(lang, PAGES[name])), { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1200);
       const r = await page.evaluate(capture, PROPS); await ctx.close(); return r;
     };
