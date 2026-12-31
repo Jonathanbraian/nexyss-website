@@ -2961,9 +2961,10 @@ body.drawer-open { overflow: hidden; }
 @media (max-width: 1080px) {
   .page-contato #formulario .hero-inner { grid-template-columns: 1fr; gap: 40px; }   /* o 1.45fr/1fr do desktop tem especificidade maior que o colapso base do .hero-inner - precisa repetir aqui */
   .contact-side { position: static; }
-  .clients-grid { grid-template-columns: 1fr; }
+  .clients-grid { grid-template-columns: repeat(2, 1fr); }   /* 7 setores: 2 colunas em tablet, 1 so no mobile (<=760) */
 }
 @media (max-width: 760px) {
+  .clients-grid { grid-template-columns: 1fr; }
   .page-contato .hero { padding: 130px 0 60px; }
   .form-card { padding: 26px 20px; }
   .form-grid .row-2 { grid-template-columns: 1fr; }
@@ -4064,6 +4065,16 @@ body.drawer-open { overflow: hidden; }
 .page-clientes .hero { padding: 170px 0 90px; }
 .page-clientes .hero .hero-inner { grid-template-columns: 1fr; max-width: 840px; gap: 0; }
 .page-clientes .hero-sub { max-width: 640px; }
+/* Logo wall com 8 logos: grade 4x2 (a Home segue com o flex de 5) */
+.page-clientes .logos-grid.centered {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 44px 32px;
+  max-width: 920px;
+  align-items: center;
+  justify-items: center;
+}
 @media (max-width: 760px) {
   .page-clientes .hero { padding: 130px 0 60px; }
+  .page-clientes .logos-grid.centered { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
 }

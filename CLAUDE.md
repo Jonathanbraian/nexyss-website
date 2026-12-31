@@ -1898,3 +1898,14 @@ CSS novo: só a seção `=== PÁGINA CLIENTES ===` (hero compacto). Chaves novas
 - **URL plana antiga:** `/clientes` e `/clientes/*` dão 301 para `/pt/clientes/` (`netlify.toml`). `baselines/tools/run.js` e `tools/i18nlib.py` (`PAGES`) incluem a página; baselines agora
   são 114 compactos (19 páginas × 2 viewports × 3 idiomas).
 
+
+## 8 clientes e 7 setores (31/12/2026)
+
+Entram **OdontoArt** (Saúde), **nymu** (Finanças) e **Online Telecom** (Telecom), fornecidos pelo Jonathan; o logo do **Excursions LTD** foi trocado por uma versão mais detalhada.
+Os 4 PNG já vieram processados (branco sobre transparente) e estão em `assets/clients/` (`odontoart`, `nymu`, `online-telecom`, `excursions-ltd`); **não foram reprocessados**.
+- **`/clientes/`:** logo wall com 8 logos em grade 4x2 (2 colunas no mobile), só nessa página (`.page-clientes .logos-grid.centered`); a **Home continua com 5**.
+- **`/contato/`:** 7 cards por setor (Educação, Esporte, Turismo, Tecnologia + Saúde, Finanças, Telecom); `.clients-grid` com 4 colunas no desktop, 2 até 1080px e 1 no mobile.
+  Ícones novos em SVG inline (cruz, tendência de alta, antena) nas cores `.icn-hr`, `.icn-fin` e `.icn-int`, escolhidas só para diferenciar os cards (não implicam módulo).
+- **Chaves novas:** `clientes.setor.{health,finance,telecom}.label` e `clientes.logo.{odontoart,nymu,online-telecom}.alt` (nomes de marca iguais nos 3 idiomas).
+- **Copy ajustada por consequência da contagem:** "Cinco clientes" virou "Oito clientes" e a lista de setores foi ampliada em `clientes.hero.sub`, nas metas `meta.clientes.{desc,ogdesc,twdesc}` e em `contato.clientes.h2`.
+- **Regra R8:** os clientes citáveis agora são 8 (os 5 de 11/09/2026 mais estes 3, de 31/12/2026). Sem vínculo cliente-módulo e sem métrica.
