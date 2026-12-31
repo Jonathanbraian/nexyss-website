@@ -2887,8 +2887,7 @@ body.drawer-open { overflow: hidden; }
 }
 .client-card img { width: auto; max-width: 180px; }   /* altura vem de .client-logo */
 
-/* Home - logo wall com contagem impar (5): 3 na primeira linha + 2 centralizados
-   na segunda no desktop; coluna unica no mobile. Sem card inventado para fechar 6 (R3). */
+/* Logo wall generico (flex, centralizado); com 8 logos vale .grid-8 (abaixo). Sem card inventado para fechar 6 (R3). */
 .logos-grid.centered {
   display: flex;
   flex-wrap: wrap;
@@ -4065,8 +4064,8 @@ body.drawer-open { overflow: hidden; }
 .page-clientes .hero { padding: 170px 0 90px; }
 .page-clientes .hero .hero-inner { grid-template-columns: 1fr; max-width: 840px; gap: 0; }
 .page-clientes .hero-sub { max-width: 640px; }
-/* Logo wall com 8 logos: grade 4x2 (a Home segue com o flex de 5) */
-.page-clientes .logos-grid.centered {
+/* Logo wall com 8 logos (Home e /clientes/): grade 4x2, 2 colunas no mobile */
+.logos-grid.centered.grid-8 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 44px 32px;
@@ -4076,5 +4075,5 @@ body.drawer-open { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .page-clientes .hero { padding: 130px 0 60px; }
-  .page-clientes .logos-grid.centered { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .logos-grid.centered.grid-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
 }
