@@ -499,6 +499,13 @@ header.site.scrolled {
    3 (CRM, apos a remocao do "3.4x" sem case real em 04/09/2026). O max-width
    menor preserva a densidade da versao de 3 colunas: 2 x ~176px contra 3 x 168px. */
 .hero-meta.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: 380px; }
+/* Rotulo longo do CRM ("Sistema nativo, sem conectores para manter", 26/10/2026):
+   coluna um pouco mais larga no desktop e rotulo levemente menor no mobile,
+   para fechar em 2 linhas. */
+.theme-crm .hero-meta.cols-2 { max-width: 460px; }
+@media (max-width: 760px) {
+  .theme-crm .hero-meta.cols-2 .lbl { font-size: 0.64rem; letter-spacing: 0.02em; }
+}
 
 .hero-meta .lbl {
   margin-top: 6px;
